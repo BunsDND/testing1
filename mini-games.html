@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mini Games</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    body {
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+
+    .games-page {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: left;
+      color: #fff;
+      padding: 3rem 1.5rem 4rem;
+    }
+
+    .quiz-card {
+      background: rgba(0, 0, 0, 0.55);
+      border-radius: 24px;
+      padding: 2.2rem 2rem 2rem;
+      max-width: 720px;
+      width: 100%;
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(10px);
+    }
+
+    .quiz-title {
+      font-size: clamp(1.9rem, 4vw, 2.5rem);
+      margin-bottom: 0.6rem;
+    }
+
+    .quiz-subtitle {
+      font-size: 0.95rem;
+      opacity: 0.9;
+      margin-bottom: 1.8rem;
+    }
+
+    .lives {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .heart-life {
+      font-size: 1.6rem;
+      filter: drop-shadow(0 0 10px rgba(255, 107, 157, 0.8));
+      transition: opacity 0.3s ease, transform 0.3s ease, filter 0.3s ease;
+    }
+
+    .heart-life.lost {
+      opacity: 0.25;
+      filter: grayscale(1) drop-shadow(0 0 0 rgba(0, 0, 0, 0));
+      transform: scale(0.9);
+    }
+
+    .quiz-question {
+      font-size: 1.1rem;
+      margin-bottom: 1.25rem;
+      line-height: 1.5;
+    }
+
+    .quiz-progress {
+      font-size: 0.85rem;
+      opacity: 0.75;
+      margin-bottom: 0.5rem;
+    }
+
+    .quiz-options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 0.85rem;
+      margin-bottom: 1.2rem;
+    }
+
+    .quiz-option {
+      padding: 0.9rem 1.4rem;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.98rem;
+      letter-spacing: 0.5px;
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.7);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    .quiz-option:hover {
+      transform: translateY(-1px);
+      background: rgba(255, 255, 255, 0.18);
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.85);
+    }
+
+    .quiz-option.correct {
+      background: linear-gradient(135deg, #5be38b, #9ff7c5);
+      color: #11351f;
+    }
+
+    .quiz-option.wrong {
+      background: linear-gradient(135deg, #ff6b8b, #ff9fb3);
+      color: #3a0a12;
+    }
+
+    .quiz-status {
+      min-height: 1.5rem;
+      font-size: 0.95rem;
+      margin-bottom: 0.8rem;
+    }
+
+    .quiz-status span {
+      opacity: 0.9;
+    }
+
+    .quiz-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      margin-top: 0.5rem;
+    }
+
+    .back-link,
+    .restart-btn {
+      display: inline-block;
+      padding: 0.7rem 1.5rem;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #ff8fab, #ffc0d9);
+      color: #3b103f;
+      text-decoration: none;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      font-size: 0.8rem;
+      box-shadow: 0 8px 24px rgba(255, 143, 171, 0.6);
+      border: none;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .restart-btn {
+      background: linear-gradient(135deg, #a5c9ff, #d4e1ff);
+      color: #102344;
+    }
+
+    @media (max-width: 640px) {
+      .quiz-card {
+        padding: 1.9rem 1.4rem 1.6rem;
+      }
+
+      .quiz-footer {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .back-link,
+      .restart-btn {
+        width: 100%;
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-decorations">
+    <span class="floating-heart">❤</span>
+    <span class="floating-heart">♥</span>
+    <span class="floating-heart">❤</span>
+    <span class="floating-heart">♥</span>
+    <span class="floating-heart">❤</span>
+    <span class="floating-heart">♥</span>
+    <span class="floating-heart">❤</span>
+    <span class="floating-heart">♥</span>
+    <span class="floating-heart">❤</span>
+    <span class="floating-heart">♥</span>
+    <span class="floating-heart">❤</span>
+    <span class="floating-heart">♥</span>
+    <span class="sparkle"></span>
+    <span class="sparkle"></span>
+    <span class="sparkle"></span>
+    <span class="sparkle"></span>
+    <span class="sparkle"></span>
+    <span class="sparkle"></span>
+  </div>
+  <main class="games-page">
+    <section class="quiz-card">
+      <h1 class="quiz-title">Mini Quiz Game</h1>
+      <p class="quiz-subtitle">
+        10 tiny questions, 3 little hearts. Pick your answers wisely. 💘
+      </p>
+
+      <div class="lives" id="lives">
+        <span class="heart-life">❤</span>
+        <span class="heart-life">❤</span>
+        <span class="heart-life">❤</span>
+      </div>
+
+      <div class="quiz-progress" id="quizProgress">Question 1 of 10</div>
+      <div class="quiz-question" id="quizQuestion">Loading question…</div>
+
+      <div class="quiz-options">
+        <button class="quiz-option" data-choice="A" id="optionA">Option A</button>
+        <button class="quiz-option" data-choice="B" id="optionB">Option B</button>
+      </div>
+
+      <div class="quiz-status" id="quizStatus"><span></span></div>
+
+      <div class="quiz-footer">
+        <button class="restart-btn" id="restartBtn">Play again</button>
+        <a href="index.html" class="back-link">Back to the question</a>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const questionsPool = [
+      { text: "Where did we meet?", a: "CODM", b: "TikTok Live", correct: "A" },
+      { text: "When is are Anniversary?", a: "January 01, 2025", b: "October 19, 2025", correct: "A" },
+      { text: "What is are theme song?", a: "123 by Over October", b: "Nakauwi Na by Bandang Shirley", correct: "A" },
+      { text: "My fav color is ....", a: "Black", b: "Blue", correct: "B" },
+      { text: "My rank in Valo", a: "Bronze 2", b: "Gold 1", correct: "A" },
+      { text: "Who gave me the nickname vivi?", a: "Grey", b: "Vance", correct: "A" },
+      { text: "My Fave food is ...", a: "Lechon Baboy", b: "Halang-Halang", correct: "B" },
+      { text: "How many times did we change are pfp in fb?", a: "3", b: "2", correct: "B" },
+      { text: "What year did we first meet?", a: "2024", b: "2025", correct: "A" },
+      { text: "How many ' G ' in my goodmorning?", a: "5", b: "6", correct: "A" },
+      { text: "Whats my course? ", a: "BSIT", b: "BIT", correct: "A" },
+      { text: "I love you", a: "I love you too", b: "I love you more", correct: "B" }
+    ];
+
+    const TOTAL_QUESTIONS = 10;
+
+    const quizQuestionEl = document.getElementById('quizQuestion');
+    const optionAEl = document.getElementById('optionA');
+    const optionBEl = document.getElementById('optionB');
+    const quizProgressEl = document.getElementById('quizProgress');
+    const quizStatusEl = document.getElementById('quizStatus').querySelector('span');
+    const livesContainer = document.getElementById('lives');
+    const restartBtn = document.getElementById('restartBtn');
+
+    let currentIndex = 0;
+    let livesLeft = 3;
+    let sequence = [];
+    let acceptingAnswers = true;
+
+    function shuffle(array) {
+      const arr = array.slice();
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function pickSequence() {
+      const shuffled = shuffle(questionsPool);
+      return shuffled.slice(0, TOTAL_QUESTIONS);
+    }
+
+    function resetHearts() {
+      livesLeft = 3;
+      [...livesContainer.children].forEach(h => h.classList.remove('lost'));
+    }
+
+    function loadQuestion() {
+      if (livesLeft <= 0) {
+        quizQuestionEl.textContent = "Game over, love. But you can always try again. 💔";
+        optionAEl.disabled = true;
+        optionBEl.disabled = true;
+        quizStatusEl.textContent = "You ran out of hearts.";
+        return;
+      }
+
+      if (currentIndex >= sequence.length) {
+        quizQuestionEl.textContent = "You finished all 10 questions! Your hearts survived the chaos. 💖";
+        optionAEl.disabled = true;
+        optionBEl.disabled = true;
+        quizStatusEl.textContent = "You win this round.";
+        return;
+      }
+
+      acceptingAnswers = true;
+      const q = sequence[currentIndex];
+      quizQuestionEl.textContent = q.text;
+      optionAEl.textContent = q.a;
+      optionBEl.textContent = q.b;
+      optionAEl.classList.remove('correct', 'wrong');
+      optionBEl.classList.remove('correct', 'wrong');
+      optionAEl.disabled = false;
+      optionBEl.disabled = false;
+      quizProgressEl.textContent = `Question ${currentIndex + 1} of ${TOTAL_QUESTIONS}`;
+      quizStatusEl.textContent = "";
+    }
+
+    function loseHeart() {
+      if (livesLeft <= 0) return;
+      const heartIndex = livesLeft - 1;
+      const hearts = [...livesContainer.children];
+      if (hearts[heartIndex]) {
+        hearts[heartIndex].classList.add('lost');
+      }
+      livesLeft -= 1;
+    }
+
+    function handleAnswer(choice) {
+      if (!acceptingAnswers) return;
+      acceptingAnswers = false;
+
+      const q = sequence[currentIndex];
+      const isCorrect = choice === q.correct;
+
+      const chosenBtn = choice === 'A' ? optionAEl : optionBEl;
+      const otherBtn = choice === 'A' ? optionBEl : optionAEl;
+
+      if (isCorrect) {
+        chosenBtn.classList.add('correct');
+        quizStatusEl.textContent = "So galing naman nyang bebu nayan";
+      } else {
+        chosenBtn.classList.add('wrong');
+        otherBtn.classList.add('correct');
+        quizStatusEl.textContent = "Engk!";
+        loseHeart();
+      }
+
+      optionAEl.disabled = true;
+      optionBEl.disabled = true;
+
+      setTimeout(() => {
+        currentIndex += 1;
+        loadQuestion();
+      }, 1200);
+    }
+
+    optionAEl.addEventListener('click', () => handleAnswer('A'));
+    optionBEl.addEventListener('click', () => handleAnswer('B'));
+
+    restartBtn.addEventListener('click', () => {
+      sequence = pickSequence();
+      currentIndex = 0;
+      resetHearts();
+      optionAEl.disabled = false;
+      optionBEl.disabled = false;
+      loadQuestion();
+    });
+
+    // Initialize
+    sequence = pickSequence();
+    loadQuestion();
+  </script>
+</body>
+</html>
+
